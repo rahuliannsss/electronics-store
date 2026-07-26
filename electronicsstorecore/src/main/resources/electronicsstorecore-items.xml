@@ -1,0 +1,1284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Electronics Store Core – Item Type Definitions
+    ================================================
+    SAP Hybris / SAP Commerce Cloud – items.xml
+    Extension : electronicsstorecore
+    Version   : 1.0.0
+
+    All item types, attributes, persistence mappings, and modifiers for the
+    Electronics Store domain model are declared in this file.
+-->
+<items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="items.xsd">
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         ENUMERATIONS
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <enumtypes>
+
+        <enumtype code="OrderStatus" autocreate="true" generate="true">
+            <description>Lifecycle states of a customer order.</description>
+            <value code="PENDING"/>
+            <value code="CONFIRMED"/>
+            <value code="PROCESSING"/>
+            <value code="SHIPPED"/>
+            <value code="OUT_FOR_DELIVERY"/>
+            <value code="DELIVERED"/>
+            <value code="CANCELLED"/>
+            <value code="RETURNED"/>
+            <value code="REFUNDED"/>
+        </enumtype>
+
+        <enumtype code="PaymentStatus" autocreate="true" generate="true">
+            <description>Payment collection state of an order.</description>
+            <value code="PENDING"/>
+            <value code="PAID"/>
+            <value code="FAILED"/>
+            <value code="REFUNDED"/>
+            <value code="PARTIALLY_REFUNDED"/>
+        </enumtype>
+
+        <enumtype code="PaymentMethod" autocreate="true" generate="true">
+            <description>Accepted payment instruments.</description>
+            <value code="CREDIT_CARD"/>
+            <value code="DEBIT_CARD"/>
+            <value code="NET_BANKING"/>
+            <value code="UPI"/>
+            <value code="WALLET"/>
+            <value code="EMI"/>
+            <value code="CASH_ON_DELIVERY"/>
+        </enumtype>
+
+        <enumtype code="CustomerRole" autocreate="true" generate="true">
+            <description>Security roles assigned to system users.</description>
+            <value code="ROLE_CUSTOMER"/>
+            <value code="ROLE_MANAGER"/>
+            <value code="ROLE_ADMIN"/>
+        </enumtype>
+
+        <enumtype code="AddressType" autocreate="true" generate="true">
+            <description>Classification of a saved customer address.</description>
+            <value code="HOME"/>
+            <value code="WORK"/>
+            <value code="OTHER"/>
+        </enumtype>
+
+        <enumtype code="DiscountType" autocreate="true" generate="true">
+            <description>Mechanism by which a coupon reduces the order total.</description>
+            <value code="PERCENT"/>
+            <value code="FIXED"/>
+        </enumtype>
+
+        <enumtype code="Gender" autocreate="true" generate="true">
+            <description>Customer gender classification.</description>
+            <value code="MALE"/>
+            <value code="FEMALE"/>
+            <value code="OTHER"/>
+            <value code="PREFER_NOT_TO_SAY"/>
+        </enumtype>
+
+    </enumtypes>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         ITEM TYPES
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <itemtypes>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             1. Brand
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="Brand"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.Brand"
+                  table="brands">
+            <description>
+                A product manufacturer or brand (e.g., Apple, Samsung). Brands are
+                associated with one or more products and carry country-of-origin,
+                logo, and descriptive information.
+            </description>
+            <deployment table="brands" typecode="10001"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="name" type="java.lang.String">
+                    <description>Display name of the brand (e.g., "Apple Inc.").</description>
+                    <persistence type="property" column="name"/>
+                    <modifiers optional="false" unique="false"/>
+                </attribute>
+
+                <attribute qualifier="slug" type="java.lang.String">
+                    <description>URL-safe identifier derived from the brand name (e.g., "apple").</description>
+                    <persistence type="property" column="slug"/>
+                    <modifiers optional="true" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="logoUrl" type="java.lang.String">
+                    <description>Fully qualified URL pointing to the brand's logo image.</description>
+                    <persistence type="property" column="logo_url"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="description" type="java.lang.String">
+                    <description>Marketing description or brand story (free-form text).</description>
+                    <persistence type="property" column="description"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="country" type="java.lang.String">
+                    <description>Country of origin / headquarters (e.g., "USA", "South Korea").</description>
+                    <persistence type="property" column="country"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="active" type="java.lang.Boolean">
+                    <description>When false the brand is hidden from the storefront.</description>
+                    <persistence type="property" column="active"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.TRUE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="createdAt" type="java.util.Date">
+                    <description>Timestamp when this brand record was first persisted.</description>
+                    <persistence type="property" column="created_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="updatedAt" type="java.util.Date">
+                    <description>Timestamp of the most recent modification.</description>
+                    <persistence type="property" column="updated_at"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             2. Category
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="Category"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.Category"
+                  table="categories">
+            <description>
+                Hierarchical product category. A category may have a parent category,
+                enabling a tree structure (e.g., Electronics → Laptops → Gaming Laptops).
+            </description>
+            <deployment table="categories" typecode="10002"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="name" type="java.lang.String">
+                    <description>Category display name shown on the storefront.</description>
+                    <persistence type="property" column="name"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="slug" type="java.lang.String">
+                    <description>URL-safe slug used in SEO-friendly category URLs.</description>
+                    <persistence type="property" column="slug"/>
+                    <modifiers optional="false" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="description" type="java.lang.String">
+                    <description>Optional marketing copy for the category landing page.</description>
+                    <persistence type="property" column="description"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="imageUrl" type="java.lang.String">
+                    <description>Banner / thumbnail image URL for the category.</description>
+                    <persistence type="property" column="image_url"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="parentCategory" type="Category">
+                    <description>
+                        Reference to the parent Category. Null for top-level categories.
+                    </description>
+                    <persistence type="property" column="parent_category_id"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="sortOrder" type="java.lang.Integer">
+                    <description>Controls display ordering within the same level of the hierarchy.</description>
+                    <persistence type="property" column="sort_order"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Integer.valueOf(0)</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="active" type="java.lang.Boolean">
+                    <description>Inactive categories are excluded from storefront navigation.</description>
+                    <persistence type="property" column="active"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.TRUE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="createdAt" type="java.util.Date">
+                    <description>Creation timestamp.</description>
+                    <persistence type="property" column="created_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="updatedAt" type="java.util.Date">
+                    <description>Last-modification timestamp.</description>
+                    <persistence type="property" column="updated_at"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             3. Product
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="ElectronicsProduct"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.ElectronicsProduct"
+                  table="products">
+            <description>
+                The central commerce entity representing a saleable item.
+                Includes pricing, technical specifications, media, SEO fields,
+                and aggregated rating data.
+            </description>
+            <deployment table="products" typecode="10003"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="name" type="java.lang.String">
+                    <description>Full product display name.</description>
+                    <persistence type="property" column="name"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="slug" type="java.lang.String">
+                    <description>URL-safe slug for SEO-friendly product URLs. Must be unique.</description>
+                    <persistence type="property" column="slug"/>
+                    <modifiers optional="false" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="sku" type="java.lang.String">
+                    <description>
+                        Stock Keeping Unit – the internal unique identifier used for
+                        warehouse and inventory management.
+                    </description>
+                    <persistence type="property" column="sku"/>
+                    <modifiers optional="false" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="description" type="java.lang.String">
+                    <description>Full HTML-formatted product description.</description>
+                    <persistence type="property" column="description"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="shortDescription" type="java.lang.String">
+                    <description>
+                        Concise marketing summary (max 500 chars) used in product cards
+                        and search result snippets.
+                    </description>
+                    <persistence type="property" column="short_description"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="brand" type="Brand">
+                    <description>The brand that manufactures this product.</description>
+                    <persistence type="property" column="brand_id"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="category" type="Category">
+                    <description>Primary category this product belongs to.</description>
+                    <persistence type="property" column="category_id"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="regularPrice" type="java.math.BigDecimal">
+                    <description>The standard list price before any discounts (INR).</description>
+                    <persistence type="property" column="regular_price"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="salePrice" type="java.math.BigDecimal">
+                    <description>
+                        Current selling price after discount. Null if no active promotion.
+                    </description>
+                    <persistence type="property" column="sale_price"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="discountPercent" type="java.lang.Integer">
+                    <description>Calculated percentage discount for display badges.</description>
+                    <persistence type="property" column="discount_percent"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="mainImageUrl" type="java.lang.String">
+                    <description>Primary product image URL (used on PDP hero and listing cards).</description>
+                    <persistence type="property" column="main_image_url"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="imageUrls" type="java.lang.String">
+                    <description>
+                        JSON array or comma-separated list of additional product image URLs
+                        for the product image gallery.
+                    </description>
+                    <persistence type="property" column="image_urls"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="specifications" type="java.lang.String">
+                    <description>
+                        JSON object containing technical specifications (display, battery,
+                        processor, OS, warranty, etc.).
+                    </description>
+                    <persistence type="property" column="specifications"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="ram" type="java.lang.String">
+                    <description>RAM capacity (e.g., "16 GB", "8 GB LPDDR5"). Used for filtering.</description>
+                    <persistence type="property" column="ram"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="storage" type="java.lang.String">
+                    <description>Storage capacity (e.g., "512 GB SSD"). Used for filtering.</description>
+                    <persistence type="property" column="storage"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="processor" type="java.lang.String">
+                    <description>CPU model and speed descriptor.</description>
+                    <persistence type="property" column="processor"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="screenSize" type="java.lang.String">
+                    <description>Display diagonal size (e.g., "15.6 inch", "6.7 inch AMOLED").</description>
+                    <persistence type="property" column="screen_size"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="color" type="java.lang.String">
+                    <description>Available or primary color option(s) (e.g., "Space Black, Silver").</description>
+                    <persistence type="property" column="color"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="connectivity" type="java.lang.String">
+                    <description>Wireless / port connectivity summary (e.g., "Wi-Fi 6E, Bluetooth 5.3").</description>
+                    <persistence type="property" column="connectivity"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="weight" type="java.lang.String">
+                    <description>Product weight with unit (e.g., "1.86 kg").</description>
+                    <persistence type="property" column="weight"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="featured" type="java.lang.Boolean">
+                    <description>When true the product appears on the homepage featured section.</description>
+                    <persistence type="property" column="featured"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="active" type="java.lang.Boolean">
+                    <description>Inactive products are hidden from all storefront surfaces.</description>
+                    <persistence type="property" column="active"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.TRUE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="totalRatings" type="java.lang.Integer">
+                    <description>Denormalized count of approved reviews for quick display.</description>
+                    <persistence type="property" column="total_ratings"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Integer.valueOf(0)</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="averageRating" type="java.math.BigDecimal">
+                    <description>Denormalized weighted average rating (1.00–5.00).</description>
+                    <persistence type="property" column="average_rating"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>new java.math.BigDecimal("0.00")</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="viewCount" type="java.lang.Long">
+                    <description>Total number of PDP page views. Used for popularity ranking.</description>
+                    <persistence type="property" column="view_count"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Long.valueOf(0)</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="createdAt" type="java.util.Date">
+                    <description>Creation timestamp.</description>
+                    <persistence type="property" column="created_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="updatedAt" type="java.util.Date">
+                    <description>Last-modification timestamp.</description>
+                    <persistence type="property" column="updated_at"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             4. Inventory
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="Inventory"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.Inventory"
+                  table="inventory">
+            <description>
+                Tracks real-time stock levels for a single product, including
+                reserved quantities for in-flight orders and reorder thresholds.
+            </description>
+            <deployment table="inventory" typecode="10004"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="product" type="ElectronicsProduct">
+                    <description>The product whose stock this record tracks (1-to-1).</description>
+                    <persistence type="property" column="product_id"/>
+                    <modifiers optional="false" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="stockQuantity" type="java.lang.Integer">
+                    <description>Total physical units available in the warehouse.</description>
+                    <persistence type="property" column="stock_quantity"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Integer.valueOf(0)</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="reservedQuantity" type="java.lang.Integer">
+                    <description>
+                        Units reserved for pending/confirmed orders not yet shipped.
+                        Available stock = stockQuantity − reservedQuantity.
+                    </description>
+                    <persistence type="property" column="reserved_quantity"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Integer.valueOf(0)</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="reorderLevel" type="java.lang.Integer">
+                    <description>
+                        When stockQuantity falls to or below this threshold, a reorder
+                        alert is triggered for the warehouse team.
+                    </description>
+                    <persistence type="property" column="reorder_level"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Integer.valueOf(10)</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="warehouseLocation" type="java.lang.String">
+                    <description>
+                        Physical bin / aisle / rack location code within the warehouse
+                        (e.g., "A-12-B3").
+                    </description>
+                    <persistence type="property" column="warehouse_location"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="lastRestockedAt" type="java.util.Date">
+                    <description>Timestamp of the most recent stock replenishment event.</description>
+                    <persistence type="property" column="last_restocked_at"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="updatedAt" type="java.util.Date">
+                    <description>Timestamp of the most recent inventory update.</description>
+                    <persistence type="property" column="updated_at"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             5. Customer
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="StoreCustomer"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.StoreCustomer"
+                  table="customers">
+            <description>
+                A registered user of the electronics storefront. Covers both
+                end-customers and internal staff (managers, admins) differentiated
+                by the role attribute.
+            </description>
+            <deployment table="customers" typecode="10005"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="firstName" type="java.lang.String">
+                    <description>Customer's given (first) name.</description>
+                    <persistence type="property" column="first_name"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="lastName" type="java.lang.String">
+                    <description>Customer's family (last) name.</description>
+                    <persistence type="property" column="last_name"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="email" type="java.lang.String">
+                    <description>
+                        Unique email address. Used as the login username and for all
+                        transactional communication.
+                    </description>
+                    <persistence type="property" column="email"/>
+                    <modifiers optional="false" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="password" type="java.lang.String">
+                    <description>BCrypt-hashed password. Never stored in plaintext.</description>
+                    <persistence type="property" column="password"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="phone" type="java.lang.String">
+                    <description>Mobile phone number (E.164 format preferred).</description>
+                    <persistence type="property" column="phone"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="role" type="CustomerRole">
+                    <description>Security role that controls access to storefront and back-office features.</description>
+                    <persistence type="property" column="role"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>em().getEnumerationValue("CustomerRole","ROLE_CUSTOMER")</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="profileImageUrl" type="java.lang.String">
+                    <description>URL of the customer's avatar / profile picture.</description>
+                    <persistence type="property" column="profile_image_url"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="dateOfBirth" type="java.util.Date">
+                    <description>Customer date of birth (for age-gated products and marketing).</description>
+                    <persistence type="property" column="date_of_birth"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="gender" type="Gender">
+                    <description>Self-reported gender used for personalisation.</description>
+                    <persistence type="property" column="gender"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="active" type="java.lang.Boolean">
+                    <description>Suspended accounts have active=false and cannot log in.</description>
+                    <persistence type="property" column="active"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.TRUE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="emailVerified" type="java.lang.Boolean">
+                    <description>True once the customer has confirmed their email address.</description>
+                    <persistence type="property" column="email_verified"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="createdAt" type="java.util.Date">
+                    <description>Account registration timestamp.</description>
+                    <persistence type="property" column="created_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="updatedAt" type="java.util.Date">
+                    <description>Last profile update timestamp.</description>
+                    <persistence type="property" column="updated_at"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             6. Address
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="CustomerAddress"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.CustomerAddress"
+                  table="addresses">
+            <description>
+                A saved delivery or billing address belonging to a customer.
+                Multiple addresses are supported; one may be flagged as the default.
+            </description>
+            <deployment table="addresses" typecode="10006"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="customer" type="StoreCustomer">
+                    <description>The customer who owns this address.</description>
+                    <persistence type="property" column="customer_id"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="fullName" type="java.lang.String">
+                    <description>Recipient name printed on the shipping label.</description>
+                    <persistence type="property" column="full_name"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="phone" type="java.lang.String">
+                    <description>Contact number for the delivery agent.</description>
+                    <persistence type="property" column="phone"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="addressLine1" type="java.lang.String">
+                    <description>Primary street address (house / flat no., building, street).</description>
+                    <persistence type="property" column="address_line1"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="addressLine2" type="java.lang.String">
+                    <description>Secondary address line (area, landmark).</description>
+                    <persistence type="property" column="address_line2"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="city" type="java.lang.String">
+                    <description>City / town name.</description>
+                    <persistence type="property" column="city"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="state" type="java.lang.String">
+                    <description>State or province name.</description>
+                    <persistence type="property" column="state"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="pincode" type="java.lang.String">
+                    <description>Postal / ZIP code.</description>
+                    <persistence type="property" column="pincode"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="country" type="java.lang.String">
+                    <description>Country name (defaults to India).</description>
+                    <persistence type="property" column="country"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>"India"</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="addressType" type="AddressType">
+                    <description>Categorisation: HOME, WORK, or OTHER.</description>
+                    <persistence type="property" column="address_type"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>em().getEnumerationValue("AddressType","HOME")</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="isDefault" type="java.lang.Boolean">
+                    <description>Marks the address pre-selected at checkout.</description>
+                    <persistence type="property" column="is_default"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="createdAt" type="java.util.Date">
+                    <description>Timestamp when the address was saved.</description>
+                    <persistence type="property" column="created_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             7. Cart
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="ShoppingCart"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.ShoppingCart"
+                  table="carts">
+            <description>
+                A shopping cart may be owned by an authenticated customer (1-to-1)
+                or by an anonymous guest session (keyed by session_id). Supports
+                coupon application and discount tracking.
+            </description>
+            <deployment table="carts" typecode="10007"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="customer" type="StoreCustomer">
+                    <description>
+                        The authenticated customer who owns this cart. Null for guest carts.
+                    </description>
+                    <persistence type="property" column="customer_id"/>
+                    <modifiers optional="true" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="sessionId" type="java.lang.String">
+                    <description>
+                        HTTP session identifier used to associate guest carts before login.
+                    </description>
+                    <persistence type="property" column="session_id"/>
+                    <modifiers optional="true" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="couponCode" type="java.lang.String">
+                    <description>Coupon code currently applied to this cart.</description>
+                    <persistence type="property" column="coupon_code"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="discountAmount" type="java.math.BigDecimal">
+                    <description>Monetary discount amount applied via the coupon.</description>
+                    <persistence type="property" column="discount_amount"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>new java.math.BigDecimal("0.00")</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="createdAt" type="java.util.Date">
+                    <description>Timestamp when the cart was first created.</description>
+                    <persistence type="property" column="created_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="updatedAt" type="java.util.Date">
+                    <description>Timestamp of the last cart modification (add/remove/update item).</description>
+                    <persistence type="property" column="updated_at"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             8. CartEntry
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="CartEntry"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.CartEntry"
+                  table="cart_entries">
+            <description>
+                A single line item in a shopping cart linking a product with its
+                requested quantity and the price at the time of addition.
+            </description>
+            <deployment table="cart_entries" typecode="10008"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="cart" type="ShoppingCart">
+                    <description>The parent cart containing this entry.</description>
+                    <persistence type="property" column="cart_id"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="product" type="ElectronicsProduct">
+                    <description>The product added to the cart.</description>
+                    <persistence type="property" column="product_id"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="quantity" type="java.lang.Integer">
+                    <description>Number of units of the product requested.</description>
+                    <persistence type="property" column="quantity"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Integer.valueOf(1)</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="unitPrice" type="java.math.BigDecimal">
+                    <description>
+                        Price per unit captured at the time of adding to cart.
+                        Used to detect price changes before checkout.
+                    </description>
+                    <persistence type="property" column="unit_price"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="addedAt" type="java.util.Date">
+                    <description>Timestamp when the entry was added to the cart.</description>
+                    <persistence type="property" column="added_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             9. Wishlist
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="Wishlist"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.Wishlist"
+                  table="wishlists">
+            <description>
+                Records a customer's desire to save a product for future purchase.
+                A composite unique constraint prevents duplicate wishlist entries.
+            </description>
+            <deployment table="wishlists" typecode="10009"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="customer" type="StoreCustomer">
+                    <description>The customer who wishlisted the product.</description>
+                    <persistence type="property" column="customer_id"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="product" type="ElectronicsProduct">
+                    <description>The product that was wishlisted.</description>
+                    <persistence type="property" column="product_id"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="addedAt" type="java.util.Date">
+                    <description>Timestamp when the product was added to the wishlist.</description>
+                    <persistence type="property" column="added_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             10. Order
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="StoreOrder"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.StoreOrder"
+                  table="orders">
+            <description>
+                A confirmed purchase. Contains financial summary (subtotal, discounts,
+                shipping, total), status lifecycle fields, and links to the shipping and
+                billing addresses captured at checkout time.
+            </description>
+            <deployment table="orders" typecode="10010"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="orderCode" type="java.lang.String">
+                    <description>Human-readable unique order reference number (e.g., "ORD-20240115-0001").</description>
+                    <persistence type="property" column="order_code"/>
+                    <modifiers optional="false" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="customer" type="StoreCustomer">
+                    <description>The customer who placed this order.</description>
+                    <persistence type="property" column="customer_id"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="shippingAddress" type="CustomerAddress">
+                    <description>Snapshot reference to the shipping address used for this order.</description>
+                    <persistence type="property" column="shipping_address_id"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="billingAddress" type="CustomerAddress">
+                    <description>Snapshot reference to the billing address used for this order.</description>
+                    <persistence type="property" column="billing_address_id"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="orderStatus" type="OrderStatus">
+                    <description>Current fulfilment lifecycle state of the order.</description>
+                    <persistence type="property" column="order_status"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>em().getEnumerationValue("OrderStatus","PENDING")</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="paymentStatus" type="PaymentStatus">
+                    <description>Current payment collection state.</description>
+                    <persistence type="property" column="payment_status"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>em().getEnumerationValue("PaymentStatus","PENDING")</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="paymentMethod" type="PaymentMethod">
+                    <description>Payment instrument chosen at checkout.</description>
+                    <persistence type="property" column="payment_method"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="subtotal" type="java.math.BigDecimal">
+                    <description>Sum of (unit_price × quantity) for all order entries before discounts.</description>
+                    <persistence type="property" column="subtotal"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="discountAmount" type="java.math.BigDecimal">
+                    <description>Total monetary discount applied (coupon + promotional).</description>
+                    <persistence type="property" column="discount_amount"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>new java.math.BigDecimal("0.00")</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="shippingCharges" type="java.math.BigDecimal">
+                    <description>Shipping fee charged to the customer.</description>
+                    <persistence type="property" column="shipping_charges"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>new java.math.BigDecimal("0.00")</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="totalAmount" type="java.math.BigDecimal">
+                    <description>Final amount charged: subtotal − discountAmount + shippingCharges.</description>
+                    <persistence type="property" column="total_amount"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="couponCode" type="java.lang.String">
+                    <description>Coupon code applied to this order at checkout.</description>
+                    <persistence type="property" column="coupon_code"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="trackingNumber" type="java.lang.String">
+                    <description>Logistics partner shipment tracking number.</description>
+                    <persistence type="property" column="tracking_number"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="estimatedDelivery" type="java.util.Date">
+                    <description>Expected delivery date communicated to the customer.</description>
+                    <persistence type="property" column="estimated_delivery"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="placedAt" type="java.util.Date">
+                    <description>Timestamp when the order was placed.</description>
+                    <persistence type="property" column="placed_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="updatedAt" type="java.util.Date">
+                    <description>Timestamp of the most recent order status change.</description>
+                    <persistence type="property" column="updated_at"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             11. OrderEntry
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="OrderEntry"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.OrderEntry"
+                  table="order_entries">
+            <description>
+                An individual line item in an order. Stores a snapshot of the product
+                name and image at purchase time to remain accurate even if the product
+                is later edited or deleted.
+            </description>
+            <deployment table="order_entries" typecode="10011"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="order" type="StoreOrder">
+                    <description>The parent order containing this entry.</description>
+                    <persistence type="property" column="order_id"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="product" type="ElectronicsProduct">
+                    <description>
+                        Reference to the product at time of purchase. May be null if the
+                        product was later deleted from the catalogue.
+                    </description>
+                    <persistence type="property" column="product_id"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="quantity" type="java.lang.Integer">
+                    <description>Number of units ordered.</description>
+                    <persistence type="property" column="quantity"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="unitPrice" type="java.math.BigDecimal">
+                    <description>Price per unit at the time the order was placed.</description>
+                    <persistence type="property" column="unit_price"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="totalPrice" type="java.math.BigDecimal">
+                    <description>unitPrice × quantity for this line item.</description>
+                    <persistence type="property" column="total_price"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="productName" type="java.lang.String">
+                    <description>Snapshot of the product name captured at order time.</description>
+                    <persistence type="property" column="product_name"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="productImageUrl" type="java.lang.String">
+                    <description>Snapshot of the product main image URL captured at order time.</description>
+                    <persistence type="property" column="product_image_url"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             12. Review
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="ProductReview"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.ProductReview"
+                  table="reviews">
+            <description>
+                A customer product review. Each customer may submit only one review
+                per product (composite unique constraint). Reviews can be moderated
+                through the approved flag.
+            </description>
+            <deployment table="reviews" typecode="10012"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="product" type="ElectronicsProduct">
+                    <description>The product being reviewed.</description>
+                    <persistence type="property" column="product_id"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="customer" type="StoreCustomer">
+                    <description>The customer who authored the review.</description>
+                    <persistence type="property" column="customer_id"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="rating" type="java.lang.Integer">
+                    <description>Star rating between 1 (poor) and 5 (excellent).</description>
+                    <persistence type="property" column="rating"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="title" type="java.lang.String">
+                    <description>Short headline summarising the review.</description>
+                    <persistence type="property" column="title"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="comment" type="java.lang.String">
+                    <description>Full review body text.</description>
+                    <persistence type="property" column="comment"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="verified" type="java.lang.Boolean">
+                    <description>
+                        True when the system has confirmed the reviewer purchased
+                        the product (verified purchase badge).
+                    </description>
+                    <persistence type="property" column="verified"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="approved" type="java.lang.Boolean">
+                    <description>
+                        False when a moderator has hidden the review from the storefront.
+                    </description>
+                    <persistence type="property" column="approved"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.TRUE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="createdAt" type="java.util.Date">
+                    <description>Timestamp when the review was submitted.</description>
+                    <persistence type="property" column="created_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+        <!-- ─────────────────────────────────────────────────────────────────
+             13. Coupon
+             ───────────────────────────────────────────────────────────────── -->
+        <itemtype code="DiscountCoupon"
+                  autocreate="true"
+                  generate="true"
+                  jaloclass="com.electronicstore.core.jalo.DiscountCoupon"
+                  table="coupons">
+            <description>
+                Promotional coupon codes that apply either a percentage or a fixed
+                monetary discount to an order. Supports usage limits and validity windows.
+            </description>
+            <deployment table="coupons" typecode="10013"/>
+            <attributes>
+
+                <attribute qualifier="id" type="java.lang.Long">
+                    <description>Auto-generated primary key.</description>
+                    <persistence type="property" column="id"/>
+                    <modifiers read="true" write="false" optional="false" unique="true" initial="true"/>
+                </attribute>
+
+                <attribute qualifier="code" type="java.lang.String">
+                    <description>Case-insensitive coupon code entered by the customer (e.g., "SAVE10").</description>
+                    <persistence type="property" column="code"/>
+                    <modifiers optional="false" unique="true"/>
+                </attribute>
+
+                <attribute qualifier="description" type="java.lang.String">
+                    <description>Internal description of the coupon's purpose and conditions.</description>
+                    <persistence type="property" column="description"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="discountType" type="DiscountType">
+                    <description>Whether the discount is a PERCENT or a FIXED amount.</description>
+                    <persistence type="property" column="discount_type"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="discountValue" type="java.math.BigDecimal">
+                    <description>
+                        The discount magnitude: a percentage (0–100) for PERCENT type,
+                        or a monetary amount (INR) for FIXED type.
+                    </description>
+                    <persistence type="property" column="discount_value"/>
+                    <modifiers optional="false"/>
+                </attribute>
+
+                <attribute qualifier="minimumOrderValue" type="java.math.BigDecimal">
+                    <description>Minimum cart subtotal required to apply this coupon.</description>
+                    <persistence type="property" column="minimum_order_value"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>new java.math.BigDecimal("0.00")</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="maximumDiscount" type="java.math.BigDecimal">
+                    <description>
+                        Cap on the discount amount for PERCENT-type coupons (e.g., max ₹500
+                        even if 10% of the order exceeds that).
+                    </description>
+                    <persistence type="property" column="maximum_discount"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="usageLimit" type="java.lang.Integer">
+                    <description>Maximum number of times this coupon can be redeemed in total. Null = unlimited.</description>
+                    <persistence type="property" column="usage_limit"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="usedCount" type="java.lang.Integer">
+                    <description>Running tally of how many times the coupon has been successfully applied.</description>
+                    <persistence type="property" column="used_count"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Integer.valueOf(0)</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="validFrom" type="java.util.Date">
+                    <description>Start of the coupon's validity window. Null = immediately valid.</description>
+                    <persistence type="property" column="valid_from"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="validTo" type="java.util.Date">
+                    <description>End of the coupon's validity window. Null = no expiry.</description>
+                    <persistence type="property" column="valid_to"/>
+                    <modifiers optional="true"/>
+                </attribute>
+
+                <attribute qualifier="active" type="java.lang.Boolean">
+                    <description>Quick toggle to enable / disable the coupon without changing dates.</description>
+                    <persistence type="property" column="active"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.TRUE</defaultvalue>
+                </attribute>
+
+                <attribute qualifier="createdAt" type="java.util.Date">
+                    <description>Timestamp when the coupon was created in the back-office.</description>
+                    <persistence type="property" column="created_at"/>
+                    <modifiers optional="false" write="false" initial="true"/>
+                </attribute>
+
+            </attributes>
+        </itemtype>
+
+    </itemtypes>
+
+</items>
