@@ -209,55 +209,39 @@
               <div class="step-num">2</div> Payment Method
             </div>
 
-            <!-- Credit/Debit Card -->
+            <!-- Credit/Debit Card → handled by Razorpay -->
             <label class="payment-option d-block" for="payCCard">
               <div class="payment-option-header">
-                <input type="radio" id="payCCard" name="paymentMethod" value="CARD"
+                <input type="radio" id="payCCard" name="paymentMethod" value="CREDIT_CARD"
                        onchange="showPaymentBody('cardBody')"/>
                 <span class="payment-icon">💳</span>
                 <span>Credit / Debit Card</span>
                 <div class="ms-auto d-flex gap-1">
                   <i class="fab fa-cc-visa text-primary fs-5"></i>
                   <i class="fab fa-cc-mastercard text-danger fs-5"></i>
+                  <span style="font-size:.7rem;background:#EFF6FF;color:#2563EB;padding:2px 7px;border-radius:4px;font-weight:700;">Razorpay</span>
                 </div>
               </div>
               <div class="payment-body" id="cardBody">
-                <div class="mb-2">
-                  <label class="form-label" for="cardNumber">Card Number</label>
-                  <input type="text" id="cardNumber" name="card.number" class="form-control"
-                         placeholder="1234 5678 9012 3456" maxlength="19"
-                         oninput="formatCardNumber(this)"/>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label" for="cardName">Name on Card</label>
-                  <input type="text" id="cardName" name="card.name" class="form-control" placeholder="JOHN DOE"/>
-                </div>
-                <div class="row g-2">
-                  <div class="col-6">
-                    <label class="form-label" for="cardExpiry">Expiry (MM/YY)</label>
-                    <input type="text" id="cardExpiry" name="card.expiry" class="form-control"
-                           placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)"/>
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label" for="cardCvv">CVV</label>
-                    <input type="password" id="cardCvv" name="card.cvv" class="form-control"
-                           placeholder="•••" maxlength="4"/>
-                  </div>
+                <div class="alert alert-primary py-2 mb-0" style="border-radius:10px;font-size:0.85rem;">
+                  <i class="fas fa-shield-alt me-2"></i>Your card details are securely handled by Razorpay. You will be redirected to the payment gateway after clicking "Place Order".
                 </div>
               </div>
             </label>
 
-            <!-- UPI -->
+            <!-- UPI → handled by Razorpay -->
             <label class="payment-option d-block" for="payUpi">
               <div class="payment-option-header">
                 <input type="radio" id="payUpi" name="paymentMethod" value="UPI"
                        onchange="showPaymentBody('upiBody')"/>
                 <span class="payment-icon">📱</span>
                 <span>UPI Payment</span>
+                <span class="ms-auto" style="font-size:.7rem;background:#EFF6FF;color:#2563EB;padding:2px 7px;border-radius:4px;font-weight:700;">Razorpay</span>
               </div>
               <div class="payment-body" id="upiBody">
-                <label class="form-label" for="upiId">UPI ID</label>
-                <input type="text" id="upiId" name="upi.id" class="form-control" placeholder="yourname@upi"/>
+                <div class="alert alert-primary py-2 mb-0" style="border-radius:10px;font-size:0.85rem;">
+                  <i class="fas fa-mobile-alt me-2"></i>Pay via any UPI app (GPay, PhonePe, BHIM). Enter your UPI ID in the Razorpay popup after clicking "Place Order".
+                </div>
               </div>
             </label>
 
