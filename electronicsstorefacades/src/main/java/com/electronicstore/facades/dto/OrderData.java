@@ -30,4 +30,7 @@ public class OrderData {
     private String placedAt;
     private AddressData shippingAddress;
     private boolean cancellable;
+    private String razorpayOrderId;
+    private String razorpayPaymentId;
+    private String razorpaySignature;
 }

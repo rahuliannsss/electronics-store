@@ -14,6 +14,7 @@ public interface OrderService {
     Page<OrderModel> getOrdersByCustomerEmail(String email, Pageable pageable);
     Page<OrderModel> getAllOrders(Pageable pageable);
     OrderModel updateOrderStatus(String orderCode, String newStatus);
+    OrderModel updatePaymentDetails(String orderCode, String razorpayOrderId, String razorpayPaymentId, String razorpaySignature, String paymentStatus);
     OrderModel cancelOrder(String orderCode);
     String generateOrderCode();
     BigDecimal getTotalRevenue();

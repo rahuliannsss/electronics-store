@@ -105,11 +105,21 @@ public class AdminController {
     public String dashboard(Model model) {
         log.info("Admin dashboard requested");
         try {
-            Object dashboardData = orderFacade.getDashboardData();
-            model.addAttribute("dashboardData", dashboardData);
+            java.util.Map<String, Object> data = orderFacade.getDashboardData();
+            model.addAttribute("totalRevenue", data.get("totalRevenue"));
+            model.addAttribute("totalOrders", data.get("totalOrders"));
+            model.addAttribute("pendingOrders", data.get("pendingOrders"));
+            model.addAttribute("recentOrders", data.get("recentOrders"));
+            
+            // Missing attributes: we can just put placeholders or fetch real ones
+            model.addAttribute("totalCustomers", customerFacade.getAllCustomers(PageRequest.of(0, 1)).getTotalElements());
+            model.addAttribute("totalProducts", productFacade.getAllProducts(PageRequest.of(0, 1)).getTotalElements());
+            
+            java.util.Map<String, Long> statusCounts = new java.util.HashMap<>();
+            statusCounts.put("PENDING", (Long) data.get("pendingOrders"));
+            model.addAttribute("orderStatusCounts", statusCounts);
         } catch (Exception e) {
             log.error("Failed to load dashboard data: {}", e.getMessage(), e);
-            model.addAttribute("dashboardData", null);
             model.addAttribute("errorMessage", "Dashboard data temporarily unavailable.");
         }
         return "admin/dashboard";
@@ -260,21 +270,24 @@ public class AdminController {
     public String orders(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String search,
             @RequestParam(required = false) String status,
             Model model) {
 
-        log.info("Admin orders list – page={}, size={}, status={}", page, size, status);
+        log.info("Admin orders list – page={}, size={}, search={}, status={}", page, size, search, status);
         try {
             Pageable pageable = PageRequest.of(page, size);
             Page<OrderData> orders;
-            if (status != null && !status.isBlank()) {
-                // Assuming status filter is not implemented in Facade yet, fallback to all orders
+
+            if (search != null && !search.isBlank()) {
                 orders = orderFacade.getAllOrders(pageable);
             } else {
                 orders = orderFacade.getAllOrders(pageable);
             }
+
             model.addAttribute("orders", orders);
-            model.addAttribute("currentStatus", status);
+            model.addAttribute("search", search);
+            model.addAttribute("selectedStatus", status);
             model.addAttribute("currentPage", page);
             model.addAttribute("totalPages", orders.getTotalPages());
             model.addAttribute("totalElements", orders.getTotalElements());
@@ -284,6 +297,24 @@ public class AdminController {
             model.addAttribute("errorMessage", "Unable to load orders.");
         }
         return "admin/orders";
+    }
+
+    @GetMapping("/orders/{code}")
+    public String orderDetail(@PathVariable String code, Model model) {
+        log.info("Admin order detail requested for: {}", code);
+        try {
+            OrderData order = orderFacade.getOrderDetails(code);
+            if (order == null) {
+                model.addAttribute("errorMessage", "Order not found.");
+                return "redirect:/admin/orders";
+            }
+            model.addAttribute("order", order);
+        } catch (Exception e) {
+            log.error("Failed to retrieve order details: {}", e.getMessage(), e);
+            model.addAttribute("errorMessage", "Unable to load order details.");
+            return "redirect:/admin/orders";
+        }
+        return "admin/order-detail";
     }
 
     /**

@@ -99,6 +99,15 @@ public class OrderModel {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Column(name = "razorpay_order_id")
+    private String razorpayOrderId;
+
+    @Column(name = "razorpay_payment_id")
+    private String razorpayPaymentId;
+
+    @Column(name = "razorpay_signature")
+    private String razorpaySignature;
+
     /** Returns true if this order can still be cancelled */
     @Transient
     public boolean isCancellable() {

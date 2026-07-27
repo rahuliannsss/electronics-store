@@ -146,7 +146,17 @@ public class OrderServiceImpl implements OrderService {
     public Page<OrderModel> getAllOrders(Pageable pageable) {
         return orderDAO.findAllByOrderByPlacedAtDesc(pageable);
     }
-
+    @Override
+    @Transactional
+    public OrderModel updatePaymentDetails(String orderCode, String razorpayOrderId, String razorpayPaymentId, String razorpaySignature, String paymentStatus) {
+        OrderModel order = orderDAO.findByOrderCode(orderCode)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        order.setRazorpayOrderId(razorpayOrderId);
+        order.setRazorpayPaymentId(razorpayPaymentId);
+        order.setRazorpaySignature(razorpaySignature);
+        order.setPaymentStatus(paymentStatus);
+        return orderDAO.save(order);
+    }
     @Override
     public OrderModel updateOrderStatus(String orderCode, String newStatus) {
         OrderModel order = orderDAO.findByOrderCode(orderCode)

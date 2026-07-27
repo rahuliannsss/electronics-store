@@ -52,11 +52,19 @@ public class OrderFacade {
         return convert(orderService.cancelOrder(orderCode));
     }
 
+    public OrderData updatePaymentDetails(String orderCode, String rzpOrderId, String rzpPaymentId, String rzpSignature, String status) {
+        return convert(orderService.updatePaymentDetails(orderCode, rzpOrderId, rzpPaymentId, rzpSignature, status));
+    }
+
     public List<OrderData> getRecentOrders(int limit) {
         return orderService.getRecentOrders(limit).stream().map(this::convert).collect(Collectors.toList());
     }
 
     public BigDecimal getTotalRevenue() { return orderService.getTotalRevenue(); }
+
+    public OrderData getOrderDetails(String orderCode) {
+        return orderService.getOrderByCode(orderCode).map(this::convert).orElse(null);
+    }
     public BigDecimal getTodayRevenue() { return orderService.getTodayRevenue(); }
     public long getTotalOrderCount()   { return orderService.getTotalOrderCount(); }
     public long getPendingOrderCount() { return orderService.getOrderCountByStatus("PENDING"); }
@@ -130,6 +138,9 @@ public class OrderFacade {
                 .placedAt(order.getPlacedAt() != null ? order.getPlacedAt().format(DTF) : null)
                 .shippingAddress(addr)
                 .cancellable(order.isCancellable())
+                .razorpayOrderId(order.getRazorpayOrderId())
+                .razorpayPaymentId(order.getRazorpayPaymentId())
+                .razorpaySignature(order.getRazorpaySignature())
                 .build();
     }
 

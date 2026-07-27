@@ -84,6 +84,9 @@ public class CheckoutController {
     @Autowired
     private CheckoutValidator checkoutValidator;
 
+    @Autowired
+    private com.electronicstore.core.service.PaymentService paymentService;
+
     // -------------------------------------------------------------------------
     // Configurable thresholds
     // -------------------------------------------------------------------------
@@ -230,7 +233,8 @@ public class CheckoutController {
             @jakarta.validation.Valid @ModelAttribute("checkoutForm") final CheckoutForm checkoutForm,
             final BindingResult bindingResult,
             final Authentication auth,
-            final RedirectAttributes redirectAttributes) {
+            final RedirectAttributes redirectAttributes,
+            final Model model) {
 
         if (bindingResult.hasErrors()) {
             log.debug("Checkout form has validation errors for user [{}]", auth.getName());
@@ -242,20 +246,63 @@ public class CheckoutController {
                 email, checkoutForm.getAddressId(), checkoutForm.getPaymentMethod());
 
         try {
-            final OrderData order = orderFacade.placeOrder(
+            OrderData order = orderFacade.placeOrder(
                     email,
                     checkoutForm.getAddressId(),
                     checkoutForm.getPaymentMethod(),
                     checkoutForm.getCouponCode());
 
-            redirectAttributes.addFlashAttribute("successMessage",
-                    "Your order has been placed successfully!");
+            if (!"COD".equalsIgnoreCase(checkoutForm.getPaymentMethod())) {
+                String rzpOrderId = paymentService.createRazorpayOrder(order.getTotalAmount(), "INR");
+                orderFacade.updatePaymentDetails(order.getOrderCode(), rzpOrderId, null, null, "PENDING");
+                return "redirect:/checkout/payment/" + order.getOrderCode();
+            }
+
+            redirectAttributes.addFlashAttribute("successMessage", "Your order has been placed successfully!");
             return "redirect:/order/success/" + order.getOrderCode();
         } catch (final Exception ex) {
             log.error("Failed to place order for user [{}]: {}", email, ex.getMessage(), ex);
-            redirectAttributes.addFlashAttribute("errorMessage",
-                    "Failed to place order. Please try again.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to place order. Please try again.");
             return "redirect:/checkout";
+        }
+    }
+
+    @Value("${razorpay.key.id:rzp_test_YourTestKeyIdHere}")
+    private String razorpayKeyId;
+
+    @GetMapping("/checkout/payment/{orderCode}")
+    public String showPaymentPage(@org.springframework.web.bind.annotation.PathVariable String orderCode, Model model, Authentication auth) {
+        OrderData order = orderFacade.getOrderDetails(orderCode);
+        if (order == null || !order.getCustomerEmail().equals(auth.getName())) {
+            return "redirect:/checkout";
+        }
+        
+        model.addAttribute("razorpayKeyId", razorpayKeyId);
+        model.addAttribute("order", order);
+        return "checkout/payment";
+    }
+
+    @PostMapping("/checkout/verify")
+    public String verifyPayment(
+            @org.springframework.web.bind.annotation.RequestParam("razorpay_payment_id") String paymentId,
+            @org.springframework.web.bind.annotation.RequestParam("razorpay_order_id") String rzpOrderId,
+            @org.springframework.web.bind.annotation.RequestParam("razorpay_signature") String signature,
+            @org.springframework.web.bind.annotation.RequestParam("orderCode") String orderCode,
+            RedirectAttributes redirectAttributes) {
+        try {
+            if (paymentService.verifySignature(rzpOrderId, paymentId, signature)) {
+                orderFacade.updatePaymentDetails(orderCode, rzpOrderId, paymentId, signature, "PAID");
+                redirectAttributes.addFlashAttribute("successMessage", "Payment successful!");
+                return "redirect:/order/success/" + orderCode;
+            } else {
+                orderFacade.updatePaymentDetails(orderCode, rzpOrderId, paymentId, signature, "FAILED");
+                redirectAttributes.addFlashAttribute("errorMessage", "Payment verification failed.");
+                return "redirect:/checkout/payment/" + orderCode;
+            }
+        } catch (Exception e) {
+            log.error("Error verifying payment", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Error verifying payment.");
+            return "redirect:/checkout/payment/" + orderCode;
         }
     }
 
